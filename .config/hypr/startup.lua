@@ -27,3 +27,7 @@ if hl.plugin.hyprglass then
 	hg.layer("gtk-layer-shell", { theme = "light" })
 	hg.layer("rofi", { theme = "light" })
 end
+
+hl.on("monitor.layout_changed", function()
+	hl.exec_cmd("killall hyprpaper; hyprpaper &")
+end)

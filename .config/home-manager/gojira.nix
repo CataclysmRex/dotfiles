@@ -37,6 +37,8 @@
   };
 
   home.packages = with pkgs; [
+    rclone
+
     qt6.qtdeclarative
     qml-language-server.packages.${pkgs.stdenv.hostPlatform.system}.default
 

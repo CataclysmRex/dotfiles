@@ -29,6 +29,7 @@
           hyprpaper
           hyprpolkitagent
           playerctl
+          brightnessctl
           # ags
           quickshell
           qt6.qt5compat

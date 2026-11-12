@@ -53,6 +53,7 @@ PanelWindow {
         }
 
         Section {
+            Network {}
             Audio {}
             Clock {}
         }

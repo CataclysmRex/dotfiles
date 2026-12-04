@@ -53,6 +53,7 @@ PanelWindow {
         }
 
         Section {
+            Bluetooth {}
             Network {}
             Audio {}
             Clock {}

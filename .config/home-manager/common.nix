@@ -1,10 +1,7 @@
 # Configuration shared by every host.
 #
 # Host-specific options live in mothra.nix (macOS) and gojira.nix (Linux).
-{
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   # Home Manager needs a bit of information about you and the paths it should
   # manage. home.homeDirectory is set per host in mothra.nix / gojira.nix.
   home.username = "ogre";
@@ -20,33 +17,32 @@
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
-  home.packages = with pkgs;
-    [
-      # # Adds the 'hello' command to your environment. It prints a friendly
-      # # "Hello, world!" when run.
-      # pkgs.hello
-      nixd
-      rustc
-      cargo
-      python3
-      nodejs
-      # lua
-      # luarocks
-      lua5_1
-      lua51Packages.luarocks
-      nushell
-      starship
-      carapace
-      zoxide
-      yazi
-      bat
-      ripgrep
-      lsd
-      gitui
-      bottom
-      tree-sitter
-      gnumake
-    ];
+  home.packages = with pkgs; [
+    # # Adds the 'hello' command to your environment. It prints a friendly
+    # # "Hello, world!" when run.
+    # pkgs.hello
+    nixd
+    rustc
+    cargo
+    python3
+    nodejs
+    # lua
+    # luarocks
+    lua5_1
+    lua51Packages.luarocks
+    nushell
+    starship
+    carapace
+    zoxide
+    yazi
+    bat
+    ripgrep
+    lsd
+    gitui
+    bottom
+    tree-sitter
+    gnumake
+  ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.

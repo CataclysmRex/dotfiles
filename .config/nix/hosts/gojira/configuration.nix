@@ -37,6 +37,8 @@
     '';
   };
 
+  boot.loader.timeout = 10;
+
   environment.etc.crypttab = {
     mode = "0600";
     text = ''
@@ -166,6 +168,13 @@
   services.xserver.videoDrivers = ["nvidia"];
   hardware.nvidia.open = true;
   hardware.nvidia.modesetting.enable = true;
+
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = false;
+  };
+
+  services.blueman.enable = true;
 
   programs.zsh.enable = true;
 

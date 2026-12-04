@@ -5,19 +5,25 @@ import QtQuick
 import Quickshell
 
 import "./Bar"
+import "./Launcher"
 import "./Services"
+import "./Popups"
 
 ShellRoot {
-    // Multi-Monitor Bars
     Variants {
         model: Quickshell.screens
-
         delegate: BarWindow {}
     }
 
-    // Future App Launcher Window (Single instance or centered on active screen)
-    // LauncherWindow {}
+    LauncherWindow {}
 
-    // Headless notification catcher
-    NotificationSink {}
+    NotificationToast {
+        showOnAllMonitors: false
+        allowOverFullscreen: true
+    }
+
+    // Ensures the NotificationService singleton instantiates immediately on startup
+    Component.onCompleted: {
+        void NotificationService.unreadCount;
+    }
 }

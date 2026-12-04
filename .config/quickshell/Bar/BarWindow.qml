@@ -30,7 +30,7 @@ PanelWindow {
         anchors.left: parent.left
         implicitHeight: parent.height
         Section {
-            leftMargin: 8
+            leftMargin: 4
             PowerButton {}
         }
         Section {
@@ -57,6 +57,7 @@ PanelWindow {
             Network {}
             Audio {}
             Clock {}
+            Notifications {}
         }
     }
 }

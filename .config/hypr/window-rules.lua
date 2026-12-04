@@ -150,6 +150,24 @@ hl.layer_rule({
 
 hl.layer_rule({
 	match = {
+		namespace = "quickshell-launcher",
+	},
+	blur = true,
+	blur_popups = true,
+	ignore_alpha = 0.08,
+})
+
+hl.layer_rule({
+	match = {
+		namespace = "quickshell-notifications",
+	},
+	blur = true,
+	blur_popups = true,
+	ignore_alpha = 0.08,
+})
+
+hl.layer_rule({
+	match = {
 		namespace = "gtk-layer-shell",
 	},
 	ignore_alpha = 0.03,

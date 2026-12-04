@@ -1,27 +1,13 @@
 import QtQuick
-import QtQuick.Layouts
-import "../"
+import "../Components"
 import "../Popups"
 
-RowLayout {
+BarButton {
     id: root
 
-    Text {
-        anchors.centerIn: parent
-        text: "power_settings_new"
-        color: Colors.foreground
-        font.family: "Material Symbols Rounded"
-        font.pixelSize: 16
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-
-        onClicked: {
-            popup.visible = !popup.visible;
-        }
-    }
+    icon: "power_settings_new"
+    active: popup.visible
+    onClicked: popup.visible = !popup.visible
 
     PowerMenu {
         id: popup

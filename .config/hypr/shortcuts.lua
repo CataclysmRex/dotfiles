@@ -88,7 +88,8 @@ hl.bind(mainMod .. " + " .. "M", hl.dsp.window.fullscreen())
 
 hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd(os.getenv("TERMINAL")))
 
-hl.bind(mainMod .. " + " .. "SPACE", hl.dsp.exec_cmd("rofi -show combi"))
+-- hl.bind(mainMod .. " + " .. "SPACE", hl.dsp.exec_cmd("rofi -show combi"))
+hl.bind(mainMod .. " + " .. "SPACE", hl.dsp.global("quickshell:launcher"))
 
 hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("dolphin"))
 

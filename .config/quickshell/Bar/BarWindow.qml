@@ -56,6 +56,7 @@ PanelWindow {
             Bluetooth {}
             Network {}
             Audio {}
+            Battery {}
             Clock {}
             Notifications {}
         }

@@ -9,7 +9,7 @@ WrapperRectangle {
     color: Colors.sectionBackground
     radius: height / 2
     implicitHeight: parent.height
-    leftMargin: 15
+    leftMargin: 10
     rightMargin: root.leftMargin
 
     border.color: Colors.popupBorder
@@ -18,7 +18,7 @@ WrapperRectangle {
     default property alias content: innerLayout.data
     RowLayout {
         id: innerLayout
-        spacing: 10
+        spacing: 5
         anchors.verticalCenter: parent.verticalCenter
     }
 }

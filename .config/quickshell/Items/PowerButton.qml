@@ -7,6 +7,7 @@ BarButton {
 
     icon: "power_settings_new"
     active: popup.visible
+    radius: root.height / 2
     onClicked: popup.visible = !popup.visible
 
     PowerMenu {

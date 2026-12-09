@@ -6,7 +6,7 @@ import "../"
 
 Row {
     id: root
-    leftPadding: 5
+    // leftPadding: 5
     rightPadding: root.leftPadding
     spacing: 5
     Repeater {
@@ -33,7 +33,7 @@ Row {
                 if (isFocused)
                     return Colors.accent;
                 if (isActiveOther)
-                    return Qt.alpha(Colors.accent, 0.22);
+                    return Qt.alpha(Colors.accent, 0.8);
                 if (wsMouse.containsMouse)
                     return Qt.alpha(Colors.foreground, 0.16);
                 if (isOccupied)
@@ -49,10 +49,8 @@ Row {
                 anchors.centerIn: parent
                 text: modelData.id
                 color: {
-                    if (wsPill.isUrgent || wsPill.isFocused)
+                    if (wsPill.isUrgent || wsPill.isFocused || wsPill.isActiveOther)
                         return Colors.sectionBackground;
-                    if (wsPill.isActiveOther)
-                        return Colors.accent;
                     return Colors.foreground;
                 }
                 opacity: (wsPill.isFocused || wsPill.isActiveOther || wsPill.isUrgent || wsPill.isOccupied) ? 1.0 : 0.45

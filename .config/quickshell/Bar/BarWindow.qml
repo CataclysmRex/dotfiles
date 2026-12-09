@@ -4,6 +4,7 @@ import Quickshell
 
 import "../"
 import "../Items"
+import "../Services"
 
 PanelWindow {
     id: barWindow
@@ -35,6 +36,10 @@ PanelWindow {
         }
         Section {
             Workspaces {}
+        }
+        Section {
+            visible: MediaService.hasPlayers
+            MediaPlayer {}
         }
     }
 

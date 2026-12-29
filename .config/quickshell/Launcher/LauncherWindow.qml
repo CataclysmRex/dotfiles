@@ -37,9 +37,120 @@ PanelWindow {
     property string searchText: ""
     property int selectedIndex: 0
     property var freqMap: ({})
+    property var scannedApps: []
+    property var _scanBuffer: []
 
     readonly property string freqFilePath: Quickshell.statePath("launcher-freq.json")
 
+    // ==========================================
+    // 1. LIVE .DESKTOP RESCAN (Fixes NixOS symlink updates)
+    // ==========================================
+    Process {
+        id: rescanProc
+        command: ["sh", "-c", "python3 -c '
+import os, json, configparser
+
+dirs = []
+xdg_home = os.environ.get(\"XDG_DATA_HOME\", os.path.expanduser(\"~/.local/share\"))
+dirs.append(os.path.join(xdg_home, \"applications\"))
+for d in os.environ.get(\"XDG_DATA_DIRS\", \"/usr/local/share:/usr/share\").split(\":\"):
+    if d:
+        dirs.append(os.path.join(d, \"applications\"))
+# Ensure Nix profile & system paths are always checked
+for extra in [\"/run/current-system/sw/share/applications\", os.path.expanduser(\"~/.nix-profile/share/applications\")]:
+    if extra not in dirs:
+        dirs.append(extra)
+
+seen = {}
+for base in dirs:
+    if not os.path.isdir(base):
+        continue
+    for entry in os.listdir(base):
+        if not entry.endswith(\".desktop\"):
+            continue
+        if entry in seen:
+            continue
+        path = os.path.join(base, entry)
+        cp = configparser.ConfigParser(interpolation=None)
+        try:
+            cp.read(path, encoding=\"utf-8\")
+            if not cp.has_section(\"Desktop Entry\"):
+                continue
+            sec = cp[\"Desktop Entry\"]
+            if sec.get(\"Type\", \"\") != \"Application\":
+                continue
+            if sec.get(\"NoDisplay\", \"false\").lower() == \"true\" or sec.get(\"Hidden\", \"false\").lower() == \"true\":
+                continue
+            name = sec.get(\"Name\", \"\").strip()
+            exec_cmd = sec.get(\"Exec\", \"\").strip()
+            if not name or not exec_cmd:
+                continue
+            seen[entry] = {
+                \"id\": entry[:-8],
+                \"name\": name,
+                \"genericName\": sec.get(\"GenericName\", \"\").strip(),
+                \"comment\": sec.get(\"Comment\", \"\").strip(),
+                \"icon\": sec.get(\"Icon\", \"\").strip(),
+                \"execString\": exec_cmd,
+                \"noDisplay\": False
+            }
+        except Exception:
+            continue
+
+for item in seen.values():
+    print(json.dumps(item))
+'"]
+
+        onStarted: {
+            root._scanBuffer = [];
+        }
+
+        stdout: SplitParser {
+            onRead: line => {
+                var trimmed = line.trim();
+                if (!trimmed)
+                    return;
+                try {
+                    root._scanBuffer.push(JSON.parse(trimmed));
+                } catch (e) {}
+            }
+        }
+
+        onExited: exitCode => {
+            if (exitCode === 0 && root._scanBuffer.length > 0) {
+                root.scannedApps = root._scanBuffer;
+            }
+        }
+    }
+
+    Process {
+        id: launchFallbackProc
+        property string cmd: ""
+        command: ["sh", "-c", "nohup " + cmd + " >/dev/null 2>&1 &"]
+    }
+
+    function launchEntry(app) {
+        // Prefer native DesktopEntries.execute() when available
+        var nativeEntries = DesktopEntries.applications.values || [];
+        for (var i = 0; i < nativeEntries.length; i++) {
+            var n = nativeEntries[i];
+            if (n && (n.id === app.id || n.name === app.name)) {
+                n.execute();
+                return;
+            }
+        }
+
+        // Otherwise execute freshly scanned .desktop Exec line (strip %u/%F/etc. field codes)
+        if (app.execString) {
+            var cleaned = app.execString.replace(/\s+%[fFuUdDnNickvm]/g, "").trim();
+            launchFallbackProc.cmd = cleaned;
+            launchFallbackProc.running = true;
+        }
+    }
+
+    // ==========================================
+    // 2. FREQUENCY TRACKING
+    // ==========================================
     Process {
         id: ensureStateDirProc
         command: ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\"", "--", root.freqFilePath]
@@ -93,7 +204,6 @@ PanelWindow {
             root.freqMap = updated;
             freqFile.setText(JSON.stringify(updated, null, 2));
 
-            // Keep selection valid after the list re-sorts
             if (root.selectedIndex >= root.filteredApps.length) {
                 root.selectedIndex = Math.max(0, root.filteredApps.length - 1);
             }
@@ -101,9 +211,12 @@ PanelWindow {
         }
     }
 
-    // Filter and sort DesktopEntries by match quality, frequency, then alphabetically
+    // ==========================================
+    // 3. FILTERING & SORTING
+    // ==========================================
     readonly property var filteredApps: {
-        var entries = DesktopEntries.applications.values || [];
+        // Use freshly scanned apps if populated, otherwise fall back to DesktopEntries
+        var entries = root.scannedApps.length > 0 ? root.scannedApps : (DesktopEntries.applications.values || []);
         var query = root.searchText.trim().toLowerCase();
         var results = [];
 
@@ -156,6 +269,9 @@ PanelWindow {
             root.selectedIndex = 0;
             appListView.positionViewAtBeginning();
             searchInput.forceActiveFocus();
+            // Trigger fresh .desktop scan every time the launcher opens
+            rescanProc.running = false;
+            rescanProc.running = true;
         }
     }
 
@@ -177,7 +293,7 @@ PanelWindow {
         if (filteredApps.length > 0 && selectedIndex >= 0 && selectedIndex < filteredApps.length) {
             var app = filteredApps[selectedIndex];
             recordLaunch(app);
-            app.execute();
+            launchEntry(app);
             root.visible = false;
         }
     }
@@ -195,7 +311,7 @@ PanelWindow {
             spacing: 14
 
             // ==========================================
-            // 1. SEARCH BAR
+            // 4. SEARCH BAR
             // ==========================================
             RowLayout {
                 Layout.fillWidth: true
@@ -266,7 +382,7 @@ PanelWindow {
             }
 
             // ==========================================
-            // 2. APPLICATIONS LIST
+            // 5. APPLICATIONS LIST
             // ==========================================
             ListView {
                 id: appListView

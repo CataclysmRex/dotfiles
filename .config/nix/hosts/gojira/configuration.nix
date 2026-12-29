@@ -18,26 +18,30 @@
 
   my.desktop.hyprland.enable = true;
 
-  # Use the systemd-boot EFI boot loader.
-  # boot.loader.systemd-boot.enable = true;
-  # boot.loader.limine.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot = {
+    plymouth = {
+      enable = true;
+    };
+    loader = {
+      efi.canTouchEfiVariables = true;
 
-  boot.loader.limine = {
-    enable = true;
-    efiSupport = true;
-    maxGenerations = 5;
-    extraConfig = ''
-      remember_last_entry: yes
-    '';
-    extraEntries = ''
-      /Windows
-          protocol: efi
-          path: uuid(fefe821b-f46c-4f4e-8645-6b1a6727dfdd):/EFI/Microsoft/Boot/bootmgfw.efi
-    '';
+      limine = {
+        enable = true;
+        efiSupport = true;
+        maxGenerations = 5;
+        extraConfig = ''
+          remember_last_entry: yes
+        '';
+        extraEntries = ''
+          /Windows
+              protocol: efi
+              path: uuid(fefe821b-f46c-4f4e-8645-6b1a6727dfdd):/EFI/Microsoft/Boot/bootmgfw.efi
+        '';
+      };
+
+      timeout = 10;
+    };
   };
-
-  boot.loader.timeout = 10;
 
   environment.etc.crypttab = {
     mode = "0600";
@@ -96,11 +100,16 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
 
+  virtualisation.docker = {
+    enable = true;
+    daemon.settings.features.cdi = true;
+  };
+
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.ogre = {
     isNormalUser = true;
     shell = pkgs.zsh;
-    extraGroups = ["wheel" "networkmanager"]; # Enable ‘sudo’ for the user.
+    extraGroups = ["wheel" "networkmanager" "docker"]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
       tree
     ];
@@ -120,13 +129,13 @@
     clang
     obsidian
     trilium-desktop
-    floorp-bin
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     proton-vpn
     protonmail-desktop
     calibre
     sigil
-    spotify
+    # spotify
+    readest
     # Use kdePackages.qtstyleplugin-kvantum for Qt6 / Plasma 6
     # Use libsForQt5.qtstyleplugin-kvantum for Qt5
     kdePackages.qtstyleplugin-kvantum
@@ -168,6 +177,7 @@
   services.xserver.videoDrivers = ["nvidia"];
   hardware.nvidia.open = true;
   hardware.nvidia.modesetting.enable = true;
+  hardware.nvidia-container-toolkit.enable = true;
 
   hardware.bluetooth = {
     enable = true;

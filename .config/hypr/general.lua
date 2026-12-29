@@ -54,7 +54,7 @@ hl.config({
 		border_size = 1,
 		col = {
 			active_border = 0xffE97B88,
-			inactive_border = 0x001d212f,
+			inactive_border = 0xff666666,
 		},
 		layout = "dwindle",
 	},

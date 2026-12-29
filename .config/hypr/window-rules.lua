@@ -50,6 +50,15 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "float-modals",
+	match = {
+		modal = true,
+	},
+	float = true,
+	center = true, -- optional: centers the modal on the monitor
+})
+
+hl.window_rule({
 	name = "match_class___micros",
 	match = {
 		title = "title ^(Microsoft Teams Notification)$",

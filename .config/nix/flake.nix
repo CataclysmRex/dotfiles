@@ -9,8 +9,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-
-    hyprland.url = "path:./modules/hyprland";
+    hyprland = {
+      url = "path:./modules/hyprland";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     common.url = "path:./modules/common";
 
@@ -23,6 +25,11 @@
       url = "path:./hosts/mothra";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    home = {
+      url = "path:./home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -33,6 +40,7 @@
     mothra,
     hyprland,
     common,
+    home,
     ...
   }: {
     nixosConfigurations.gojira = nixpkgs.lib.nixosSystem {
@@ -56,5 +64,7 @@
         }
       ];
     };
+
+    homeConfigurations = home.homeConfigurations;
   };
 }

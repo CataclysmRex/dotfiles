@@ -157,29 +157,30 @@ hl.bind("XF86AudioStop", hl.dsp.exec_cmd("playerctl stop"))
 
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("qalculate-qt"))
 
--- hl.bind("PRINT", function()
--- 	if hl.plugin.hyprcapture then
--- 		hl.plugin.hyprcapture.open()
--- 	end
--- end)
---
--- hl.bind("SUPER + SHIFT + w", function()
--- 	if hl.plugin.hyprcapture then
--- 		hl.plugin.hyprcapture.open("window")
--- 	end
--- end)
---
--- hl.bind("SHIFT + PRINT", function()
--- 	if hl.plugin.hyprcapture then
--- 		hl.plugin.hyprcapture.open("fullscreen")
--- 	end
--- end)
+hl.bind("PRINT", function()
+	if hl.plugin.hyprcapture then
+		hl.plugin.hyprcapture.open_editor()
+	end
+end)
+
+hl.bind("SUPER + SHIFT + w", function()
+	if hl.plugin.hyprcapture then
+		hl.plugin.hyprcapture.open("window")
+	end
+end)
+
+hl.bind("SHIFT + PRINT", function()
+	if hl.plugin.hyprcapture then
+		hl.plugin.hyprcapture.open("fullscreen")
+	end
+end)
 
 -- Screenshots with hyprshot
-hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("hyprshot -m window --freeze"))
-hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
-hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("hyprshot -m output --freeze"))
+-- hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("hyprshot -m window --freeze"))
+-- hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
+-- hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("hyprshot -m output --freeze"))
 
 hl.bind("CTRL + ALT" .. " + " .. "Delete", hl.dsp.exec_cmd("wlogout"))
 
-hl.bind("CTRL + ALT" .. " + " .. "l", hl.dsp.exec_cmd("gtklock --follow-focus"))
+-- hl.bind("CTRL + ALT" .. " + " .. "l", hl.dsp.exec_cmd("gtklock --follow-focus"))
+hl.bind("CTRL + ALT" .. " + " .. "l", hl.dsp.global("quickshell:lock"))

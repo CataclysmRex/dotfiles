@@ -65,6 +65,22 @@
       overwriteAssets = false;
       additonalCss = "";
     };
+
+    enabledExtensions = [
+      {
+        # The source of the extension
+        # make sure you're using the correct branch
+        # It could also be a sub-directory of the repo
+        src = pkgs.fetchFromGitHub {
+          owner = "NMWplays";
+          repo = "Liquid-Lyrics";
+          rev = "main";
+          hash = "sha256-Vou+52DakfYC43a1STgEay/jRzXoBblbSyx5PmK6yOE=";
+        };
+        # The actual file name of the extension usually ends with .js
+        name = "liquid-lyrics.js";
+      }
+    ];
   };
 
   home.packages = with pkgs; [
